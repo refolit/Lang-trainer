@@ -9,66 +9,23 @@ Thumbs.db
 calendar-test.html
 Exam_result.html
 
-# Старые офлайн-сборки — не загружаем в репозиторий
+# Офлайн-сборки: в репозиторий идут только значимые версии (см. список исключений ниже).
+# Промежуточные патчи (1.9.7.x и подобные) остаются локально и в git не попадают.
 hanzi-trainer-offline*.html
 
-# Актуальная офлайн-сборка — загружаем, поэтому исключаем из запрета
-!hanzi-trainer-offline 1.8.15.html
-!hanzi-trainer-offline 1.8.16.html
-!hanzi-trainer-offline 1.8.17.html
-!hanzi-trainer-offline 1.8.18.html
-!hanzi-trainer-offline 1.8.19.html
-!hanzi-trainer-offline 1.8.20.html
-!hanzi-trainer-offline 1.8.21.html
-!hanzi-trainer-offline 1.8.22.html
-!hanzi-trainer-offline 1.8.23.html
-!hanzi-trainer-offline 1.8.24.html
+# Значимые офлайн-сборки — исключены из запрета, они в репозитории
+!hanzi-trainer-offline 1.1.3.html
+!hanzi-trainer-offline 1.2.1.html
+!hanzi-trainer-offline 1.3.0.html
+!hanzi-trainer-offline 1.4.1.html
+!hanzi-trainer-offline 1.5.1.html
+!hanzi-trainer-offline 1.6.0.html
+!hanzi-trainer-offline 1.8.2.html
 !hanzi-trainer-offline 1.8.26.html
 !hanzi-trainer-offline 1.9.0.html
-!hanzi-trainer-offline 1.9.1.html
-!hanzi-trainer-offline 1.9.2.html
-!hanzi-trainer-offline 1.9.3.html
-!hanzi-trainer-offline 1.9.4.html
-!hanzi-trainer-offline 1.9.5.html
-!hanzi-trainer-offline 1.9.6.html
-!hanzi-trainer-offline 1.9.7.html
-!hanzi-trainer-offline 1.9.7.1.html
-!hanzi-trainer-offline 1.9.7.2.html
-!hanzi-trainer-offline 1.9.7.3.html
-!hanzi-trainer-offline 1.9.7.4.html
-!hanzi-trainer-offline 1.9.7.5.html
-!hanzi-trainer-offline 1.9.7.6.html
-!hanzi-trainer-offline 1.9.7.7.html
-!hanzi-trainer-offline 1.9.7.8.html
-!hanzi-trainer-offline 1.9.7.9.html
-!hanzi-trainer-offline 1.9.8.0.html
-!hanzi-trainer-offline 1.9.8.1.html
-!hanzi-trainer-offline 1.9.9.0.html
-!hanzi-trainer-offline 1.9.10.html
-!hanzi-trainer-offline 1.9.19.html
-!hanzi-trainer-offline 1.9.19.1.html
-!hanzi-trainer-offline 1.9.19.2.html
-!hanzi-trainer-offline 1.9.20.html
-!hanzi-trainer-offline 1.9.21.html
-!hanzi-trainer-offline 1.9.22.html
-!hanzi-trainer-offline 1.9.23.html
-!hanzi-trainer-offline 1.9.24.html
-!hanzi-trainer-offline 1.9.25.html
-!hanzi-trainer-offline 1.9.26.html
-!hanzi-trainer-offline 1.9.27.html
-!hanzi-trainer-offline 1.9.28.html
 !hanzi-trainer-offline 1.9.29.html
 !hanzi-trainer-offline 1.10.0.html
-!hanzi-trainer-offline 1.10.1.html
-!hanzi-trainer-offline 1.10.2.html
-!hanzi-trainer-offline 1.10.3.html
-!hanzi-trainer-offline 1.10.4.html
-!hanzi-trainer-offline 1.10.5.html
-!hanzi-trainer-offline 1.10.6.html
 !hanzi-trainer-offline 1.11.0.html
-!hanzi-trainer-offline 1.11.1.html
 !hanzi-trainer-offline 1.12.1.html
-!hanzi-trainer-offline 1.12.2.html
 !hanzi-trainer-offline 1.13.0.html
-!hanzi-trainer-offline 1.13.2.html
 !hanzi-trainer-offline 1.13.3.html

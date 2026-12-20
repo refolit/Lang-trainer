@@ -68,6 +68,7 @@ Available only to users listed in the `admins` table (checked server-side via `i
 | `smoke-test.mjs` | automated smoke tests (headless Chrome, no dependencies) |
 | `supabase/*.sql` | database scripts, run in Supabase SQL Editor in phase order |
 | `PROJECT_NOTES.md` | full project documentation and change history |
+| `PROJECT_RULES.md` | single reference: every constant, size, breakpoint and working rule |
 | `SYNC_PLAN.md` | cloud sync design notes |
 | `zh_ru_manual_top5000.json`, `en_ru_manual_top5000.json` | manual translation dictionaries |
 | `hanzi_decomp.json` | character decomposition data |
@@ -87,6 +88,7 @@ node build-offline.mjs
 ```
 
 Then add `!hanzi-trainer-offline <version>.html` to `.gitignore` so the file is tracked.
+Only significant releases are kept in the repository; intermediate patch builds stay local.
 
 ### Smoke tests
 

@@ -275,7 +275,7 @@ async function main() {
     const swVer = (swSrc.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1];
     check(ver.app === swVer, 'APP_VERSION = VERSION в sw.js', `${ver.app} / ${swVer}`);
     check(ver.first === ver.app, 'первая запись VERSIONS = APP_VERSION', `${ver.first} / ${ver.app}`);
-    check(ver.app === '1.13.7', 'версия релиза 1.13.7', ver.app);
+    check(ver.app === '1.13.8', 'версия релиза 1.13.8', ver.app);
     check(await page.eval('!!window.pinyinPro'), 'pinyin-pro загружен');
     check(await page.eval('!!window.HanziWriter'), 'hanzi-writer загружен');
     // Манифест и иконки установки: JSON валиден, PNG реально отдаются
@@ -617,6 +617,38 @@ async function main() {
     check(fitRead.long.font <= 120.01 && fitRead.long.font < fitRead.short.font, 'Чтение: длинное предложение уменьшает размер под экран', JSON.stringify(fitRead));
     check(fitRead.long.sh <= fitRead.long.ch + 1 && fitRead.long.sw <= fitRead.long.cw + 1, 'Чтение: адаптированный текст не переполняет карточку', JSON.stringify(fitRead.long));
     check(fitRead.long.mul === 1.5 && fitRead.short.mul === 1.5 && fitRead.short.font > fitRead.long.font, 'Чтение: fit не изменяет множитель и восстанавливает максимально возможный размер', JSON.stringify(fitRead));
+
+    // Письмо en: на узком экране все буквы слова есть в банке и ни один кубик не обрезан.
+    await page.eval('__SMOKE__.setActiveLang("en"); __SMOKE__.go("scr-write")');
+    await sleep(500);
+    const cubeBank = await page.eval(`(async () => {
+      const S = __SMOKE__;
+      const out = [];
+      for (let n = 0; n < 4; n++) {
+        const it = S.writeCurItem;
+        if (!it) { out.push({ error: 'нет карточки' }); break; }
+        // буквы слова так же, как их считает приложение (writeCellsCubes)
+        const word = String(it.hanzi || '').toLowerCase();
+        const need = [...new Set([...word].filter(ch => /[a-z]/.test(ch)))];
+        const btns = [...document.querySelectorAll('#wBank .wletter')];
+        const bank = btns.map(b => b.textContent.trim().toLowerCase());
+        const missing = need.filter(ch => !bank.includes(ch));
+        const w = document.documentElement.clientWidth;
+        const clipped = btns.filter(b => {
+          const r = b.getBoundingClientRect();
+          return !r.width || r.left < -1 || r.right > w + 1;
+        }).map(b => b.textContent.trim());
+        out.push({ word: it.hanzi, missing, clipped, count: btns.length });
+        document.getElementById('writeNext').click();
+        await new Promise(r => setTimeout(r, 120));
+      }
+      return out;
+    })()`);
+    const bankMiss = cubeBank.filter(x => x.error || x.missing.length);
+    const bankClip = cubeBank.filter(x => x.error || x.clipped.length);
+    check(bankMiss.length === 0, 'Письмо en 375×812: в банке есть все буквы слова', JSON.stringify(bankMiss));
+    check(bankClip.length === 0, 'Письмо en 375×812: ни один кубик не обрезан по краям', JSON.stringify(bankClip));
+    await page.eval('__SMOKE__.setActiveLang("zh")');
     await page.send('Emulation.clearDeviceMetricsOverride');
 
     // ================= итог =================
