@@ -275,7 +275,7 @@ async function main() {
     const swVer = (swSrc.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1];
     check(ver.app === swVer, 'APP_VERSION = VERSION в sw.js', `${ver.app} / ${swVer}`);
     check(ver.first === ver.app, 'первая запись VERSIONS = APP_VERSION', `${ver.first} / ${ver.app}`);
-    check(ver.app === '1.13.8', 'версия релиза 1.13.8', ver.app);
+    check(ver.app === '1.13.9', 'версия релиза 1.13.9', ver.app);
     check(await page.eval('!!window.pinyinPro'), 'pinyin-pro загружен');
     check(await page.eval('!!window.HanziWriter'), 'hanzi-writer загружен');
     // Манифест и иконки установки: JSON валиден, PNG реально отдаются
@@ -577,6 +577,78 @@ async function main() {
       return res;
     })()`);
     for (const [m, r] of Object.entries(render)) check(r === 'ok', `режим ${m} рисуется`, r);
+
+    // --- 6б. Дистракторы «Верно-неверно»: случайные, а не «первое слово словаря» ---
+    // Раньше в не-китайских языках подделка бралась через .find() без перемешивания и всегда
+    // оказывалась одним и тем же словом (boulevard). Теперь принцип общий с китайским.
+    // В фикстуре всего 4 английские карточки, поэтому на время проверки добавляем
+    // временный пул слов с разными переводами и убираем его в finally.
+    scenario('6б. Дистракторы верно-неверно');
+    const distr = await page.eval(`(() => {
+      const S = __SMOKE__;
+      S.setActiveLang('en');
+      const extra = [];
+      try {
+        const ru = ['дом','вода','кот','снег','рука','книга','окно','сад','ступ','море',
+                    'поле','гора','зима','весна','осень','стол','мост','берег','огонь','ветер'];
+        for (let i = 0; i < ru.length; i++) {
+          const it = { id: 'smoke-distr-' + i, lang: 'en', hanzi: 'word' + i, translation: ru[i], trs: [] };
+          extra.push(it); S.items.push(it);
+        }
+        const target = extra[extra.length - 1];
+        const seen = new Set();
+        let sameAsOwn = 0, empties = 0;
+        for (let i = 0; i < 60; i++) {
+          const arr = S.examDistractorsText(target, false);
+          const first = arr[0];
+          if (!first) { empties++; continue; }
+          seen.add(first);
+          if (first === target.translation) sameAsOwn++;
+        }
+        return { distinct: seen.size, sameAsOwn, empties, total: extra.length };
+      } finally {
+        for (const it of extra) {
+          const k = S.items.indexOf(it);
+          if (k >= 0) S.items.splice(k, 1);
+        }
+      }
+    })()`);
+    if (distr.error) fail('en: дистракторы верно-неверно случайны', distr.error);
+    else {
+      check(distr.distinct >= 3, 'en: подделка в верно-неверно не одна и та же', 'разных вариантов: ' + distr.distinct);
+      check(distr.sameAsOwn === 0, 'en: подделка никогда не равна верному переводу', 'совпадений: ' + distr.sameAsOwn);
+      check(distr.empties === 0, 'en: подделка всегда найдена', 'пустых: ' + distr.empties);
+    }
+
+    // --- 6в. Кнопка обмена переводов между соседними полями ---
+    scenario('6в. Обмен переводов');
+    const swap = await page.eval(`(() => {
+      const S = __SMOKE__;
+      S.setActiveLang('en');
+      const it = S.items.find(x => x.lang === 'en' && x.translation);
+      if (!it) return { error: 'нет карточки' };
+      it.translation = 'дом'; it.trs = ['жилище'];
+      S.openItemModal(it.id);
+      window.renderTrFields();
+      const btn = document.querySelector('#trFields .tr-swap');
+      if (!btn) return { error: 'кнопка ⇅ не найдена' };
+      const box = btn.getBoundingClientRect();
+      const small = box.width <= 26 && box.height <= 26;
+      const size = Math.round(box.width) + 'x' + Math.round(box.height);
+      const after = document.getElementById('fTr0').value + '|' + document.getElementById('fTr1').value;
+      btn.click();
+      const swapped = document.getElementById('fTr0').value + '|' + document.getElementById('fTr1').value;
+      const saved = S.editingItem ? (S.editingItem.translation + '|' + (S.editingItem.trs || []).join(',')) : '';
+      S.closeAllModals();
+      return { size, small, after, swapped, saved };
+    })()`);
+    if (swap.error) fail('обмен переводов работает', swap.error);
+    else {
+      check(swap.after === 'дом|жилище', 'до обмена: 1-й и 2-й переводы на местах', swap.after);
+      check(swap.swapped === 'жилище|дом', 'обмен ⇅ меняет переводы местами', swap.swapped);
+      check(swap.saved === 'жилище|дом', 'обмен сохраняется в карточку', swap.saved);
+      check(swap.small, 'кнопка обмена маленькая (не больше 26×26)', swap.size);
+    }
 
     // ================= 7. Мобильная ширина 375×812 =================
     scenario('7. Мобильная ширина 375×812');
