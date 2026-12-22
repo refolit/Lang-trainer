@@ -565,8 +565,7 @@ html[data-theme="plum"] .dc.py{color:#c7aef0}
 .tr-btn{flex:0 0 auto; width:34px; height:34px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--red); font-size:18px; font-weight:700; line-height:1; cursor:pointer; padding:0}
 .tr-btn.minus{color:var(--mut)}
 /* Кнопка обмена переводов: маленькая, по центру между полями */
-.tr-swap-row{display:flex; justify-content:center; margin:2px 0}
-.tr-swap{width:24px; height:24px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:6px; background:transparent; color:var(--mut); font-size:14px; line-height:1; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent}
+.tr-swap{width:26px; height:26px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; border:0; border-radius:6px; background:transparent; color:var(--mut); font-size:14px; line-height:1; cursor:pointer; padding:0; margin:0 -3px 0 2px; -webkit-tap-highlight-color:transparent}
 .tr-swap:active{background:var(--soft)}
 .tr-swap:hover{color:var(--ink)}
 
@@ -1788,7 +1787,7 @@ let activeLang='zh';        // текущий язык (подтягиваетс
 
 // Версия приложения. Правила бампа: мелкие правки (текст/отступы/цвет/размер) — третья цифра +1;
 // заметные (новая кнопка/фильтр/сообщение) — вторая цифра +1, третья в 0; крупные (новый режим/переработка логики) — первая цифра +1.
-const APP_VERSION='1.13.9';
+const APP_VERSION='1.13.10';
 
 // ============================== SUPABASE (облачная синхронизация) ==============================
 // Публичные значения (не секретные): URL проекта и anon-ключ. Безопасность даёт RLS.
@@ -4316,26 +4315,23 @@ function renderTrFields(){
   for(let i=0;i<trRows;i++){
     const wrap=document.createElement('div');
     if(i>0){
-      // между полем i-1 и полем i — маленькая кнопка обмена ⇅, по центру
-      const swRow=document.createElement('div');
-      swRow.className='tr-swap-row';
-      const sw=document.createElement('button');
-      sw.type='button'; sw.className='tr-swap'; sw.textContent='⇅';
-      sw.title='Поменять местами'; sw.setAttribute('aria-label','Поменять переводы местами');
-      sw.onclick=()=>swapTrFields(i);
-      swRow.appendChild(sw);
-      wrap.appendChild(swRow);
       const lab=document.createElement('label');
-      lab.className='lbl'; lab.style.margin='4px 0 5px';
+      lab.className='lbl'; lab.style.margin='5px 0 3px';
       lab.textContent='Перевод '+(i+1);
       wrap.appendChild(lab);
     }
     const row=document.createElement('div');
     row.className='tr-row';
+    if(i>0) row.style.marginTop='3px';
     const inp=document.createElement('input');
     inp.type='text'; inp.id='fTr'+i; inp.placeholder=i===0?'здравствуй':('доп. перевод '+(i+1)); inp.value=v[i]||'';
     row.appendChild(inp);
-    if(i>0){ // «Перевод 2» и далее — с кнопкой минус
+    if(i>0){ // «Перевод 2» и далее — ⇅ (обмен) и минус (удалить это поле)
+      const sw=document.createElement('button');
+      sw.type='button'; sw.className='tr-swap'; sw.textContent='⇅';
+      sw.title='Поменять местами'; sw.setAttribute('aria-label','Поменять переводы местами');
+      sw.onclick=()=>swapTrFields(i);
+      row.appendChild(sw);
       const mn=document.createElement('button');
       mn.type='button'; mn.className='tr-btn minus'; mn.textContent='−'; mn.title='Удалить перевод';
       mn.onclick=()=>removeTrField(i);
@@ -8240,6 +8236,7 @@ function updateChips(){
 
 // ---------- История версий ----------
 const VERSIONS=[
+  ['1.13.10','22.12.26','Кнопка обмена ⇅ перенесена в строку поля рядом с минусом, поля переводов сдвинуты плотнее; добавлен генератор таблицы размеров шрифтов (build-sizes.mjs → размеры шрифтов.md).'],
   ['1.13.9','21.12.26','Английский словарь очищен от 78 мусорных записей (5000→4922); «Верно/неверно» и «Выбор ответа» подбирают подставки по длине, как в китайском; между полями переводов добавлена маленькая кнопка обмена ⇅.'],
   ['1.13.8','20.12.26','Письмо (английский): банк букв переносится на новый ряд вместо обрезки — буква из слова больше не пропадает на узком экране.'],
   ['1.13.7','26.11.26','Экзамен: убрана лишняя подсказка, а размеры английского текста, транскрипции и перевода вынесены в отдельные одинаковые ползунки.'],
